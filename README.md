@@ -6,12 +6,12 @@
 
 Check Kubernetes manifests for missing limits, probes, and unsafe images. It solves review drift by turning plain-text plans into deterministic CI-friendly findings.
 
-## Input Contract 6
+## Input Contract
 
 Accepts Kubernetes manifest text. The reader supports plain text, JSON, JSONL, and CSV so the
 tool can fit into scripts, CI jobs, and review exports.
 
-## CLI Walkthrough 6
+## CLI Walkthrough
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -20,7 +20,7 @@ k8s-resource-guard examples/sample.txt --json --fail-on medium
 python -m k8s_resource_guard --help
 ```
 
-## Rule Surface 6
+## Rule Surface
 
 | Rule | Severity | Meaning |
 |---|---:|---|
@@ -28,7 +28,7 @@ python -m k8s_resource_guard --help
 | `missing-resources` | medium | resource limits are missing |
 | `missing-probe` | low | liveness probe is missing |
 
-## Validation Notes 6
+## Validation Notes
 
 ```bash
 ruff check .
