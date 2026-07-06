@@ -1,50 +1,39 @@
-<p align="center">
-  <img src="assets/readme-cover.svg" alt="K8s Resource Guard cover" width="100%" />
-</p>
-
 # K8s Resource Guard
 
-![stack](https://img.shields.io/badge/stack-Python-2563eb?style=flat-square) ![python](https://img.shields.io/badge/python-3.11-16a34a?style=flat-square) ![license](https://img.shields.io/badge/license-MIT-dc2626?style=flat-square) ![ci](https://img.shields.io/badge/ci-GitHub%20Actions-7c3aed?style=flat-square)
+![K8s Resource Guard cover](assets/readme-cover.svg)
 
-Check Kubernetes manifests for missing limits, probes, and unsafe images.
+Check Kubernetes manifests for missing limits, probes, and unsafe images. In practice it is a narrow guardrail for deployment, cloud, CI, config, and operational safety checks: one command, a concrete report, and very little ceremony.
 
-## Why it exists
+## K8s Resource Guard catches
 
-Small review tasks are easy to skip when the signal lives in notes, spreadsheets, or loosely formatted exports. `k8s-resource-guard` turns those checks into a repeatable command with plain findings and CI-friendly exit codes.
+- `latest-image` (high): image uses latest tag. Fix: pin image tag or digest.
+- `missing-resources` (medium): resource limits are missing. Fix: set CPU and memory requests and limits.
+- `missing-probe` (low): liveness probe is missing. Fix: add liveness and readiness probes.
 
-## Quick run
+## A normal pass
 
 ```bash
+git clone https://github.com/mertefekurt/k8s-resource-guard.git
+cd k8s-resource-guard
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -e ".[dev]"
 k8s-resource-guard examples/sample.txt
-k8s-resource-guard examples/sample.txt --json --fail-on medium
+k8s-resource-guard examples/sample.txt --json
 ```
 
-## Rule set
+The input can be text, JSON, JSONL, or CSV. Use `--json` when another script needs the result instead of a Markdown report.
 
-| Rule | Severity | What it catches |
-| --- | --- | --- |
-| `latest-image` | high | image uses latest tag |
-| `missing-resources` | medium | resource limits are missing |
-| `missing-probe` | low | liveness probe is missing |
-
-## Input
-
-The reader accepts plain text, JSON, JSONL, and CSV. That keeps it useful for hand-written notes, review exports, and small automation jobs.
-
-## Sample risky input
+## A deliberately bad line
 
 ```text
 image app:latest resources missing livenessProbe missing
 ```
 
-## Development
+## Maintainer loop
 
 ```bash
-python -m pip install -e ".[dev]"
 ruff check .
 pytest
 python -m k8s_resource_guard --help
 ```
-
-`cli.py` handles arguments, `core.py` reads and evaluates records, and `rules.py` keeps the K8s Resource Guard policy easy to review.
