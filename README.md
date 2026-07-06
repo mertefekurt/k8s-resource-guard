@@ -1,39 +1,33 @@
 # K8s Resource Guard
 
+| Detail | Value |
+| --- | --- |
+| Area | delivery |
+| Entry | `k8s-resource-guard` |
+| Input | plain text |
+| Output | terminal findings, optional JSON |
+
 ![K8s Resource Guard cover](assets/readme-cover.svg)
 
-Check Kubernetes manifests for missing limits, probes, and unsafe images. In practice it is a narrow guardrail for deployment, cloud, CI, config, and operational safety checks: one command, a concrete report, and very little ceremony.
+## Use it when
 
-## K8s Resource Guard catches
+This repository turns a tiny plain text into reviewable signals for Kubernetes delivery.
 
-- `latest-image` (high): image uses latest tag. Fix: pin image tag or digest.
-- `missing-resources` (medium): resource limits are missing. Fix: set CPU and memory requests and limits.
-- `missing-probe` (low): liveness probe is missing. Fix: add liveness and readiness probes.
+## Policy flow
 
-## A normal pass
+![Workflow diagram](assets/readme-diagram.svg)
+
+## Signals
+
+- `latest-image` - image uses latest tag (high); pin image tag or digest.
+- `missing-resources` - resource limits are missing (medium); set CPU and memory requests and limits.
+- `missing-probe` - liveness probe is missing (low); add liveness and readiness probes.
+
+## One-pass run
 
 ```bash
 git clone https://github.com/mertefekurt/k8s-resource-guard.git
 cd k8s-resource-guard
-python -m venv .venv
-source .venv/bin/activate
 python -m pip install -e ".[dev]"
 k8s-resource-guard examples/sample.txt
-k8s-resource-guard examples/sample.txt --json
-```
-
-The input can be text, JSON, JSONL, or CSV. Use `--json` when another script needs the result instead of a Markdown report.
-
-## A deliberately bad line
-
-```text
-image app:latest resources missing livenessProbe missing
-```
-
-## Maintainer loop
-
-```bash
-ruff check .
-pytest
-python -m k8s_resource_guard --help
 ```
